@@ -11,4 +11,8 @@ en el archivo de configuracion. Sin llavero, se mantiene el
 comportamiento anterior (archivo JSON en el directorio de configuracion
 del usuario).
 }
+\details{
+El llavero nunca se toca en sesiones no interactivas (ver
+\code{\link{rvisual_keyring_ok}}).
+}
 \keyword{internal}
