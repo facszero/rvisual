@@ -7,6 +7,9 @@
 #' comportamiento anterior (archivo JSON en el directorio de configuracion
 #' del usuario).
 #'
+#' El llavero nunca se toca en sesiones no interactivas (ver
+#' \code{\link{rvisual_keyring_ok}}).
+#'
 #' @name secrets
 #' @keywords internal
 NULL
@@ -14,10 +17,18 @@ NULL
 .rvisual_keyring_service <- "rvisual"
 
 #' Hay un llavero persistente disponible?
-#' @return \code{TRUE} si 'keyring' esta instalado y su backend por defecto
-#'   guarda las claves de forma persistente.
+#'
+#' El llavero solo se usa en sesiones interactivas: en una sesion por lotes
+#' (R CMD check, Rscript, tests) el sistema operativo puede abrir un dialogo
+#' pidiendo permiso que nadie puede responder. Tambien se puede desactivar
+#' con \code{options(rvisual.keyring = FALSE)}.
+#'
+#' @return \code{TRUE} si la sesion es interactiva, 'keyring' esta instalado
+#'   y su backend por defecto guarda las claves de forma persistente.
 #' @keywords internal
 rvisual_keyring_ok <- function() {
+  if (!interactive()) return(FALSE)
+  if (isFALSE(getOption("rvisual.keyring"))) return(FALSE)
   if (!requireNamespace("keyring", quietly = TRUE)) return(FALSE)
   backend <- tryCatch(keyring::default_backend(), error = function(e) NULL)
   inherits(backend, c("backend_wincred", "backend_macos", "backend_secret_service"))

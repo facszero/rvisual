@@ -7,10 +7,13 @@
 rvisual_keyring_ok()
 }
 \value{
-\code{TRUE} si 'keyring' esta instalado y su backend por defecto
-guarda las claves de forma persistente.
+\code{TRUE} si la sesion es interactiva, 'keyring' esta instalado
+y su backend por defecto guarda las claves de forma persistente.
 }
 \description{
-Hay un llavero persistente disponible?
+El llavero solo se usa en sesiones interactivas: en una sesion por lotes
+(R CMD check, Rscript, tests) el sistema operativo puede abrir un dialogo
+pidiendo permiso que nadie puede responder. Tambien se puede desactivar
+con \code{options(rvisual.keyring = FALSE)}.
 }
 \keyword{internal}

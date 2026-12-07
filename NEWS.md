@@ -1,4 +1,18 @@
-# rvisual (en desarrollo)
+# rvisual 0.3.1
+
+Versión de corrección: la 0.3.0 fue retirada de CRAN porque sus tests
+intentaban escribir en el Llavero de macOS, lo que abre un diálogo que
+bloquea el chequeo.
+
+* El llavero del sistema operativo solo se usa en sesiones interactivas
+  (el addin siempre lo es). En sesiones por lotes (`R CMD check`,
+  `Rscript`, tests) la API key sigue el camino sin llavero. También se
+  puede desactivar con `options(rvisual.keyring = FALSE)`.
+* Los tests ya no tocan la máquina de quien los corre: la configuración va
+  a un directorio temporal (antes escribían en `tools::R_user_dir("rvisual")`
+  y uno de ellos borraba y recreaba el `config.json` del usuario) y el
+  llavero queda desactivado y simulado.
+* Sin cambios en la funcionalidad del addin.
 
 # rvisual 0.3.0
 

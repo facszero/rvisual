@@ -358,25 +358,32 @@ test_that("extract_r_code_block maneja código multilínea", {
 # config (guardar y cargar)
 # ══════════════════════════════════════════════════════════════════════════
 test_that("config_save y config_load son inversos", {
+  # Directorio temporal y sin llavero: el test no toca la maquina del usuario
+  withr::local_envvar(R_USER_CONFIG_DIR = tempfile("cfg"))
+  testthat::local_mocked_bindings(rvisual_keyring_ok = function() FALSE)
   cfg_orig <- list(provider = "openai", model = "gpt-4o", api_key = "test-key")
   config_save(cfg_orig)
   cfg_leido <- config_load()
   expect_equal(cfg_leido$provider, "openai")
   expect_equal(cfg_leido$model,    "gpt-4o")
+  expect_equal(cfg_leido$api_key,  "test-key")
 })
 
 test_that("config_load retorna lista vacía si no existe config", {
-  # Simular que no existe el archivo
-  path <- rvisual:::config_path()
-  if (file.exists(path)) {
-    backup <- readLines(path)
-    file.remove(path)
-    on.exit({
-      writeLines(backup, path)
-    })
-  }
+  withr::local_envvar(R_USER_CONFIG_DIR = tempfile("cfg"))
+  testthat::local_mocked_bindings(rvisual_keyring_ok = function() FALSE)
+  expect_false(file.exists(rvisual:::config_path()))
   result <- config_load()
   expect_true(is.list(result))
+  expect_length(result, 0)
+})
+
+test_that("los tests no usan el llavero ni la configuracion real del usuario", {
+  expect_false(rvisual_keyring_ok())
+  expect_false(rvisual_key_set("openai", "x"))
+  expect_null(rvisual_key_get("openai"))
+  expect_true(startsWith(normalizePath(rvisual:::config_path(), winslash = "/", mustWork = FALSE),
+                         normalizePath(tempdir(), winslash = "/")))
 })
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -458,6 +465,8 @@ test_that("generate_code group_summarise con columna especial", {
 # db_config_save / db_config_load
 # ══════════════════════════════════════════════════════════════════════════
 test_that("db_config_save y db_config_load son inversas", {
+  withr::local_envvar(R_USER_CONFIG_DIR = tempfile("cfg"))
+  testthat::local_mocked_bindings(rvisual_keyring_ok = function() FALSE)
   # Guardar config de prueba
   db_config_save(
     tipo   = "postgresql_test",
@@ -475,11 +484,15 @@ test_that("db_config_save y db_config_load son inversas", {
 })
 
 test_that("db_config_load retorna NULL para motor nunca configurado", {
+  withr::local_envvar(R_USER_CONFIG_DIR = tempfile("cfg"))
+  testthat::local_mocked_bindings(rvisual_keyring_ok = function() FALSE)
   result <- db_config_load("motor_inexistente_xyz_123")
   expect_null(result)
 })
 
 test_that("db_config_save no guarda la contrasena", {
+  withr::local_envvar(R_USER_CONFIG_DIR = tempfile("cfg"))
+  testthat::local_mocked_bindings(rvisual_keyring_ok = function() FALSE)
   db_config_save("oracle_test", "host", 1521, "db", "user",
                  oracle_service = "ORCL")
   saved <- db_config_load("oracle_test")
